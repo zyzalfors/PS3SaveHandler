@@ -1,22 +1,22 @@
-class PSVResignerForm : System.Windows.Forms.Form {
+class PSVResignerForm : Windows.Forms.Form {
     hidden static [string] $Title = "PSV Resigner"
     hidden [string] $PSVPath
-    hidden [System.Windows.Forms.Label] $PSVInfo
+    hidden [Windows.Forms.Label] $PSVInfo
 
     PSVResignerForm() {
         $this.Text = [PSVResignerForm]::Title
-        $this.Size = [System.Drawing.Size]::new(390, 140)
+        $this.Size = [Drawing.Size]::new(390, 140)
         $this.StartPosition = "CenterScreen"
-        $this.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::FixedSingle
+        $this.FormBorderStyle = [Windows.Forms.FormBorderStyle]::FixedSingle
         $this.MaximizeBox = $false
         $this.MinimizeBox = $true
 
-        $toolbar = [System.Windows.Forms.ToolStrip]::new()
-        $toolbar.Dock = [System.Windows.Forms.DockStyle]::Top
-        $toolbar.GripStyle = [System.Windows.Forms.ToolStripGripStyle]::Hidden
+        $toolbar = [Windows.Forms.ToolStrip]::new()
+        $toolbar.Dock = [Windows.Forms.DockStyle]::Top
+        $toolbar.GripStyle = [Windows.Forms.ToolStripGripStyle]::Hidden
 
-        $open = [System.Windows.Forms.ToolStripButton]::new("Open")
-        $resign = [System.Windows.Forms.ToolStripButton]::new("Resign")
+        $open = [Windows.Forms.ToolStripButton]::new("Open")
+        $resign = [Windows.Forms.ToolStripButton]::new("Resign")
 
         $open.Add_Click({
             param($sender)
@@ -34,19 +34,19 @@ class PSVResignerForm : System.Windows.Forms.Form {
         [void] $toolbar.Items.Add($resign)
         [void] $this.Controls.Add($toolbar)
 
-        $this.PSVInfo = [System.Windows.Forms.Label]::new()
-        $this.PSVInfo.Location = [System.Drawing.Point]::new(5, 30)
-        $this.PSVInfo.Size = [System.Drawing.Size]::new(390, 70)
+        $this.PSVInfo = [Windows.Forms.Label]::new()
+        $this.PSVInfo.Location = [Drawing.Point]::new(5, 30)
+        $this.PSVInfo.Size = [Drawing.Size]::new(390, 70)
         $this.Controls.Add($this.PSVInfo)
     }
 
     hidden [void] OpenPSV() {
-        $dialog = [System.Windows.Forms.OpenFileDialog]::new()
+        $dialog = [Windows.Forms.OpenFileDialog]::new()
         $dialog.Title = "Open PSV"
         $dialog.Filter = "PSV files (*.psv)|*.psv"
         $dialog.Multiselect = $false
 
-        if($dialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+        if($dialog.ShowDialog() -eq [Windows.Forms.DialogResult]::OK) {
             $this.PSVPath = $dialog.FileName
             $this.PrintPSV()
         }
@@ -58,7 +58,7 @@ class PSVResignerForm : System.Windows.Forms.Form {
         try {
             $info = [PSVResigner]::GetPSVInfo($this.PSVPath)
 
-            $sb = [System.Text.StringBuilder]::new()
+            $sb = [Text.StringBuilder]::new()
             [void] $sb.AppendLine("Save: $([IO.Path]::GetFileName($this.PSVPath))")
 
             if($info.validMagic) {
@@ -80,7 +80,7 @@ class PSVResignerForm : System.Windows.Forms.Form {
             $this.PSVInfo.Text = $sb.ToString()
         }
         catch {
-            [void] [System.Windows.Forms.MessageBox]::Show("Unable to print PSV", "Error", [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Error)
+            [void] [Windows.Forms.MessageBox]::Show("Unable to print PSV: $($_.Exception.Message)", "Error", [Windows.Forms.MessageBoxButtons]::OK, [Windows.Forms.MessageBoxIcon]::Error)
         }
     }
 
@@ -91,11 +91,11 @@ class PSVResignerForm : System.Windows.Forms.Form {
 
         try {
             [PSVResigner]::ResignPSV($this.PSVPath)
-            [void] [System.Windows.Forms.MessageBox]::Show("Save resigned", "Information", [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Information)
+            [void] [Windows.Forms.MessageBox]::Show("Save resigned", "Information", [Windows.Forms.MessageBoxButtons]::OK, [Windows.Forms.MessageBoxIcon]::Information)
             $this.PrintPSV()
         }
         catch {
-            [void] [System.Windows.Forms.MessageBox]::Show("Unable to resign PSV", "Error", [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Error)
+            [void] [Windows.Forms.MessageBox]::Show("Unable to resign PSV: $($_.Exception.Message)", "Error", [Windows.Forms.MessageBoxButtons]::OK, [Windows.Forms.MessageBoxIcon]::Error)
         }
     }
 }

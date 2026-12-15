@@ -29,39 +29,49 @@ class PSVResigner {
     }
 
     hidden static [byte[]] InvokeAES([string] $mode, [byte[]] $key, [byte[]] $iv, [byte[]] $data, [bool] $dec) {
-        $aes = [System.Security.Cryptography.Aes]::Create()
-        $aes.Padding = [System.Security.Cryptography.PaddingMode]::None
-        $aes.Key = $key
+        $aes = [Security.Cryptography.Aes]::Create()
+        try {
+            $aes.Padding = [Security.Cryptography.PaddingMode]::None
+            $aes.Key = $key
 
-        if($mode -eq "ECB") {
-            $aes.Mode = [System.Security.Cryptography.CipherMode]::ECB
-        }
-        elseif($mode -eq "CBC") {
-            $aes.IV = $iv
-            $aes.Mode = [System.Security.Cryptography.CipherMode]::CBC
-        }
-        else {
-            return $null
-        }
+            if($mode -eq "ECB") {
+                $aes.Mode = [Security.Cryptography.CipherMode]::ECB
+            }
+            elseif($mode -eq "CBC") {
+                $aes.IV = $iv
+                $aes.Mode = [Security.Cryptography.CipherMode]::CBC
+            }
+            else {
+                return $null
+            }
 
-        $tr = if($dec) {
-            $aes.CreateDecryptor()
-        }
-        else {
-            $aes.CreateEncryptor()
-        }
-        $res = $tr.TransformFinalBlock($data, 0, $data.Length)
-        $tr.Dispose()
-        $aes.Dispose()
+            $tr = if($dec) {
+                $aes.CreateDecryptor()
+            }
+            else {
+                $aes.CreateEncryptor()
+            }
 
-        return $res
+            try {
+                return $tr.TransformFinalBlock($data, 0, $data.Length)
+            }
+            finally {
+                $tr.Dispose()
+            }
+        }
+        finally {
+            $aes.Dispose()
+        }
     }
 
     hidden static [byte[]] GetSHA1([byte[]] $data) {
-        $sha1 = [System.Security.Cryptography.SHA1]::Create()
-        $hash = $sha1.ComputeHash($data)
-        $sha1.Dispose()
-        return $hash
+        $sha1 = [Security.Cryptography.SHA1]::Create()
+        try {
+            return $sha1.ComputeHash($data)
+        }
+        finally {
+            $sha1.Dispose()
+        }
     }
 
     hidden static [byte[]] GetSignature([byte[]] $data, [int] $type) {
