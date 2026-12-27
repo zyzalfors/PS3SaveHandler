@@ -135,16 +135,6 @@ class PSVResigner {
         return [PSVResigner]::GetSHA1($sha1Data)
     }
 
-    hidden static [string] GetType([int] $type) {
-        if($type -eq 1) {
-            return "PS1"
-        }
-        elseif($type -eq 2) {
-            return "PS2"
-        }
-        return "Unknown"
-    }
-
     static [void] ResignPSV([string] $path) {
         $data = [IO.File]::ReadAllBytes($path)
         $type = [int] $data[[PSVResigner]::TypeOffset]
@@ -156,27 +146,5 @@ class PSVResigner {
         [Array]::Copy($sign, 0, $data, [PSVResigner]::HashOffset, 20)
 
         [IO.File]::WriteAllBytes($path, $data)
-    }
-
-    static [PSCustomObject] GetPSVInfo([string] $path) {
-        $data = [IO.File]::ReadAllBytes($path)
-        $type = [int] $data[[PSVResigner]::TypeOffset]
-        $sign = [PSVResigner]::GetSignature($data, $type)
-
-        $saveMagic = ($data[0..3] | ForEach-Object { "{0:X2}" -f $_ }) -join ""
-        $saveType = [PSVResigner]::GetType($type)
-
-        $start = [PSVResigner]::HashOffset;
-        $end = $start + [PSVResigner]::HashSize - 1
-        $saveSign = ($data[$start..$end] | ForEach-Object { "{0:X2}" -f $_ }) -join ""
-        $calcSign = ($sign | ForEach-Object { "{0:X2}" -f $_ }) -join ""
-
-        return [PSCustomObject] @{
-            magic = $saveMagic
-            validMagic = $saveMagic -eq [PSVResigner]::Magic
-            type = $saveType
-            sign = $saveSign
-            validSign = $saveSign -eq $calcSign
-        }
     }
 }
