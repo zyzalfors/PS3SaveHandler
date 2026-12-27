@@ -12,3 +12,5 @@ Other similar repositories are:
 * https://github.com/dots-tb/ps3-psvresigner
 * https://github.com/bucanero/psv-save-converter
 * https://github.com/bucanero/pfd_sfo_tools
+* https://github.com/Wulf2k/DeS-SaveEdit
+* https://github.com/Jappi88/Dark-Souls-II-SE
