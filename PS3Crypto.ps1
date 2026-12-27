@@ -18,10 +18,10 @@ class PS3Crypto {
     static [byte[]] DecryptWithPortability([byte[]] $iv, [byte[]] $data) {
         [Array]::Resize([ref] $iv, 16)
 
-        $aes = [System.Security.Cryptography.Aes]::Create()
+        $aes = [Security.Cryptography.Aes]::Create()
         try {
-            $aes.Mode = [System.Security.Cryptography.CipherMode]::CBC
-            $aes.Padding = [System.Security.Cryptography.PaddingMode]::Zeros
+            $aes.Mode = [Security.Cryptography.CipherMode]::CBC
+            $aes.Padding = [Security.Cryptography.PaddingMode]::Zeros
             $aes.Key = [PS3Crypto]::syscon_manager_key
             $aes.IV = $iv
             $transform = $aes.CreateDecryptor()
@@ -41,10 +41,10 @@ class PS3Crypto {
     static [byte[]] EncryptWithPortability([byte[]] $iv, [byte[]] $data) {
         [Array]::Resize([ref] $iv, 16)
 
-        $aes = [System.Security.Cryptography.Aes]::Create()
+        $aes = [Security.Cryptography.Aes]::Create()
         try {
-            $aes.Mode = [System.Security.Cryptography.CipherMode]::CBC
-            $aes.Padding = [System.Security.Cryptography.PaddingMode]::Zeros
+            $aes.Mode = [Security.Cryptography.CipherMode]::CBC
+            $aes.Padding = [Security.Cryptography.PaddingMode]::Zeros
             $aes.Key = [PS3Crypto]::syscon_manager_key
             $aes.IV = $iv
             $transform = $aes.CreateEncryptor()
@@ -62,7 +62,7 @@ class PS3Crypto {
     }
 
     static [byte[]] GetHMACSHA1([byte[]] $key, [byte[]] $data) {
-        $hmac = [System.Security.Cryptography.HMACSHA1]::new($key)
+        $hmac = [Security.Cryptography.HMACSHA1]::new($key)
 
         try {
             return $hmac.ComputeHash($data)
@@ -73,8 +73,8 @@ class PS3Crypto {
     }
 
     static [byte[]] GetHMACSHA1([string] $path, [byte[]] $key) {
-        $hmac = [System.Security.Cryptography.HMACSHA1]::new($key)
-        $stream = [System.IO.File]::Open($path, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read)
+        $hmac = [Security.Cryptography.HMACSHA1]::new($key)
+        $stream = [IO.File]::Open($path, [IO.FileMode]::Open, [IO.FileAccess]::Read)
 
         try {
             return $hmac.ComputeHash($stream)
@@ -88,19 +88,19 @@ class PS3Crypto {
     static [byte[]] Decrypt([byte[]] $key, [byte[]] $data) {
         [Array]::Resize([ref] $key, 16)
 
-        $aes1 = [System.Security.Cryptography.Aes]::Create()
-        $aes2 = [System.Security.Cryptography.Aes]::Create()
+        $aes1 = [Security.Cryptography.Aes]::Create()
+        $aes2 = [Security.Cryptography.Aes]::Create()
 
         try {
             $aes1.Key = $key
             $aes1.BlockSize = 128
-            $aes1.Mode = [System.Security.Cryptography.CipherMode]::ECB
-            $aes1.Padding = [System.Security.Cryptography.PaddingMode]::Zeros
+            $aes1.Mode = [Security.Cryptography.CipherMode]::ECB
+            $aes1.Padding = [Security.Cryptography.PaddingMode]::Zeros
 
             $aes2.Key = $key
             $aes2.BlockSize = 128
-            $aes2.Mode = [System.Security.Cryptography.CipherMode]::ECB
-            $aes2.Padding = [System.Security.Cryptography.PaddingMode]::Zeros
+            $aes2.Mode = [Security.Cryptography.CipherMode]::ECB
+            $aes2.Padding = [Security.Cryptography.PaddingMode]::Zeros
 
             $encryptor = $aes1.CreateEncryptor()
             $decryptor = $aes2.CreateDecryptor()
@@ -148,19 +148,19 @@ class PS3Crypto {
     static [byte[]] Encrypt([byte[]] $key, [byte[]] $data) {
         [Array]::Resize([ref] $key, 16)
 
-        $aes1 = [System.Security.Cryptography.Aes]::Create()
-        $aes2 = [System.Security.Cryptography.Aes]::Create()
+        $aes1 = [Security.Cryptography.Aes]::Create()
+        $aes2 = [Security.Cryptography.Aes]::Create()
 
         try {
             $aes1.Key = $key
             $aes1.BlockSize = 128
-            $aes1.Mode = [System.Security.Cryptography.CipherMode]::ECB
-            $aes1.Padding = [System.Security.Cryptography.PaddingMode]::Zeros
+            $aes1.Mode = [Security.Cryptography.CipherMode]::ECB
+            $aes1.Padding = [Security.Cryptography.PaddingMode]::Zeros
 
             $aes2.Key = $key
             $aes2.BlockSize = 128
-            $aes2.Mode = [System.Security.Cryptography.CipherMode]::ECB
-            $aes2.Padding = [System.Security.Cryptography.PaddingMode]::Zeros
+            $aes2.Mode = [Security.Cryptography.CipherMode]::ECB
+            $aes2.Padding = [Security.Cryptography.PaddingMode]::Zeros
 
             $encryptor1 = $aes1.CreateEncryptor()
             $encryptor2 = $aes2.CreateEncryptor()

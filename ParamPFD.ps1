@@ -23,11 +23,11 @@ class PFDHashTable {
     [uint64] $capacity
     [uint64] $num_reserved
     [uint64] $num_used
-    [System.Collections.Generic.List[uint64]] $entries
+    [Collections.Generic.List[uint64]] $entries
 
     [byte[]] Buffer() {
-        $ms = [System.IO.MemoryStream]::new()
-        $bw = [System.IO.BinaryWriter]::new($ms)
+        $ms = [IO.MemoryStream]::new()
+        $bw = [IO.BinaryWriter]::new($ms)
 
         try {
             $bw.Write([PS3Crypto]::SwapByteOrder($this.capacity))
@@ -52,19 +52,19 @@ class PFDEntry {
     [string] $file_name
     [byte[]] $padding_0
     [byte[]] $key
-    [System.Collections.Generic.List[byte[]]] $file_hashes
+    [Collections.Generic.List[byte[]]] $file_hashes
     [byte[]] $padding_1
     [uint64] $file_size
 
     [byte[]] Buffer() {
-        $ms = [System.IO.MemoryStream]::new()
-        $bw = [System.IO.BinaryWriter]::new($ms)
+        $ms = [IO.MemoryStream]::new()
+        $bw = [IO.BinaryWriter]::new($ms)
 
         try {
             $bw.Write([PS3Crypto]::SwapByteOrder($this.addition_entry))
 
             $name = [byte[]]::new(65)
-            $buf = [System.Text.Encoding]::ASCII.GetBytes($this.file_name)
+            $buf = [Text.Encoding]::ASCII.GetBytes($this.file_name)
             [Array]::Copy($buf, 0, $name, 0, [Math]::Min($buf.Length, 65))
             $bw.Write($name)
 
@@ -87,12 +87,12 @@ class PFDEntry {
     }
 
     [byte[]] BufferForHash() {
-        $ms = [System.IO.MemoryStream]::new()
-        $bw = [System.IO.BinaryWriter]::new($ms)
+        $ms = [IO.MemoryStream]::new()
+        $bw = [IO.BinaryWriter]::new($ms)
 
         try {
             $name = [byte[]]::new(65)
-            $buf = [System.Text.Encoding]::ASCII.GetBytes($this.file_name)
+            $buf = [Text.Encoding]::ASCII.GetBytes($this.file_name)
             [Array]::Copy($buf, 0, $name, 0, [Math]::Min($buf.Length, 65))
             $bw.Write($name)
 
@@ -115,7 +115,7 @@ class PFDEntry {
 }
 
 class PFDEntrySignatureTable {
-    [System.Collections.Generic.List[byte[]]] $hashes
+    [Collections.Generic.List[byte[]]] $hashes
 
     [byte[]] Buffer() {
         $buffer = [byte[]]::new($this.hashes.Count * 20)
@@ -136,15 +136,15 @@ class ParamPFD {
     hidden [PFDHeader] $pfd_header
     hidden [PFDSignature] $pfd_signature
     hidden [PFDHashTable] $pfd_hash_table
-    hidden [System.Collections.Generic.List[PFDEntry]] $pfd_entries
+    hidden [Collections.Generic.List[PFDEntry]] $pfd_entries
     hidden [PFDEntrySignatureTable] $pfd_signature_table
 
     ParamPFD([string] $dir, [string] $secFileId) {
         $this.root = $dir
         $this.hash_secure_file_id = [ParamPFD]::GenerateHashKeyForSecureFileID($secFileId)
 
-        $path = [System.IO.Path]::Combine($this.root, "PARAM.PFD")
-        $br = [System.IO.BinaryReader]::new([System.IO.File]::Open($path, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read))
+        $path = [IO.Path]::Combine($this.root, "PARAM.PFD")
+        $br = [IO.BinaryReader]::new([IO.File]::Open($path, [IO.FileMode]::Open, [IO.FileAccess]::Read))
 
         try {
             $this.pfd_header = [PFDHeader]::new()
@@ -184,21 +184,21 @@ class ParamPFD {
             $this.pfd_hash_table.capacity = [PS3Crypto]::SwapByteOrder($br.ReadUInt64())
             $this.pfd_hash_table.num_reserved = [PS3Crypto]::SwapByteOrder($br.ReadUInt64())
             $this.pfd_hash_table.num_used = [PS3Crypto]::SwapByteOrder($br.ReadUInt64())
-            $this.pfd_hash_table.entries = [System.Collections.Generic.List[uint64]]::new()
+            $this.pfd_hash_table.entries = [Collections.Generic.List[uint64]]::new()
 
             for([uint64] $i = 0; $i -lt $this.pfd_hash_table.capacity; $i++) {
                 $this.pfd_hash_table.entries.Add([PS3Crypto]::SwapByteOrder($br.ReadUInt64()))
             }
 
-            $this.pfd_entries = [System.Collections.Generic.List[PFDEntry]]::new()
+            $this.pfd_entries = [Collections.Generic.List[PFDEntry]]::new()
 
             for([uint64] $i = 0; $i -lt $this.pfd_hash_table.num_used; $i++) {
                 $entry = [PFDEntry]::new()
                 $entry.addition_entry = [PS3Crypto]::SwapByteOrder($br.ReadUInt64())
-                $entry.file_name = [System.Text.Encoding]::ASCII.GetString($br.ReadBytes(65)).Replace([string] [char] 0, "")
+                $entry.file_name = [Text.Encoding]::ASCII.GetString($br.ReadBytes(65)).Replace([string] [char] 0, "")
                 $entry.padding_0 = $br.ReadBytes(7)
                 $entry.key = $br.ReadBytes(64)
-                $entry.file_hashes = [System.Collections.Generic.List[byte[]]]::new()
+                $entry.file_hashes = [Collections.Generic.List[byte[]]]::new()
 
                 for($j = 0; $j -lt 4; $j++) {
                     $entry.file_hashes.Add($br.ReadBytes(20))
@@ -212,7 +212,7 @@ class ParamPFD {
             $br.BaseStream.Position += [int64] (0x110 * ($this.pfd_hash_table.num_reserved - $this.pfd_hash_table.num_used))
 
             $this.pfd_signature_table = [PFDEntrySignatureTable]::new()
-            $this.pfd_signature_table.hashes = [System.Collections.Generic.List[byte[]]]::new()
+            $this.pfd_signature_table.hashes = [Collections.Generic.List[byte[]]]::new()
 
             for([uint64] $i = 0; $i -lt $this.pfd_hash_table.capacity; $i++) {
                 $this.pfd_signature_table.hashes.Add($br.ReadBytes(20))
@@ -277,45 +277,45 @@ class ParamPFD {
         foreach($entry in $this.pfd_entries) {
             if([string]::Equals($entry.file_name, "PARAM.SFO", [StringComparison]::OrdinalIgnoreCase)) { continue }
 
-            $filepath = [System.IO.Path]::Combine($this.root, $entry.file_name)
-            if([System.IO.File]::Exists($filepath)) {
+            $filepath = [IO.Path]::Combine($this.root, $entry.file_name)
+            if([IO.File]::Exists($filepath)) {
                 $this.DecryptFile($filepath, $entry)
             }
         }
     }
 
     hidden [void] DecryptFile([string] $filepath, [PFDEntry] $entry) {
-        $data = [System.IO.File]::ReadAllBytes($filepath)
+        $data = [IO.File]::ReadAllBytes($filepath)
         $key = $this.GetEntryKey($entry)
         $decData = [PS3Crypto]::Decrypt($key, $data)
-        [System.IO.File]::WriteAllBytes($filepath, $decData)
+        [IO.File]::WriteAllBytes($filepath, $decData)
     }
 
     hidden [void] EncryptAllFiles() {
         foreach($entry in $this.pfd_entries) {
             if([string]::Equals($entry.file_name, "PARAM.SFO", [StringComparison]::OrdinalIgnoreCase)) { continue }
 
-            $filepath = [System.IO.Path]::Combine($this.root, $entry.file_name)
-            if([System.IO.File]::Exists($filepath)) {
+            $filepath = [IO.Path]::Combine($this.root, $entry.file_name)
+            if([IO.File]::Exists($filepath)) {
                 $this.EncryptFile($filepath, $entry)
             }
         }
     }
 
     hidden [void] EncryptFile([string] $filepath, [PFDEntry] $entry) {
-        $data = [System.IO.File]::ReadAllBytes($filepath)
+        $data = [IO.File]::ReadAllBytes($filepath)
         $key = $this.GetEntryKey($entry)
         $encData = [PS3Crypto]::Encrypt($key, $data)
-        [System.IO.File]::WriteAllBytes($filepath, $encData)
+        [IO.File]::WriteAllBytes($filepath, $encData)
     }
 
     hidden [void] UpdatePFDEntries() {
         foreach($entry in $this.pfd_entries) {
             if([string]::Equals($entry.file_name, "PARAM.SFO", [StringComparison]::OrdinalIgnoreCase)) { continue }
 
-            $filepath = [System.IO.Path]::Combine($this.root, $entry.file_name)
-            if([System.IO.File]::Exists($filepath)) {
-                $entry.file_size = [uint64] [System.IO.FileInfo]::new($filepath).Length
+            $filepath = [IO.Path]::Combine($this.root, $entry.file_name)
+            if([IO.File]::Exists($filepath)) {
+                $entry.file_size = [uint64] [IO.FileInfo]::new($filepath).Length
                 $entry.file_hashes[0] = [PS3Crypto]::GetHMACSHA1($filepath, $this.hash_secure_file_id)
             }
         }
@@ -340,8 +340,8 @@ class ParamPFD {
         foreach($entry in $this.pfd_entries) {
             $signIndex = [int] $this.CalculateSignatureTableEntryIndex($entry.file_name)
             $pfdIndex = $this.pfd_hash_table.entries[$signIndex]
-            $sha1 = [System.Security.Cryptography.HMACSHA1]::new($this.real_key)
-            $hashdata = [System.Collections.Generic.List[byte]]::new()
+            $sha1 = [Security.Cryptography.HMACSHA1]::new($this.real_key)
+            $hashdata = [Collections.Generic.List[byte]]::new()
 
             try {
                 while($pfdIndex -lt $this.pfd_hash_table.num_reserved) {
@@ -372,8 +372,8 @@ class ParamPFD {
     }
 
     hidden [void] Write() {
-        $ms = [System.IO.MemoryStream]::new()
-        $bw = [System.IO.BinaryWriter]::new($ms)
+        $ms = [IO.MemoryStream]::new()
+        $bw = [IO.BinaryWriter]::new($ms)
 
         try {
             $bw.Write([PS3Crypto]::SwapByteOrder($this.pfd_header.magic))
@@ -402,8 +402,8 @@ class ParamPFD {
                 $bw.Write($buffer)
             }
 
-            $path = [System.IO.Path]::Combine($this.root, "PARAM.PFD")
-            [System.IO.File]::WriteAllBytes($path, $ms.ToArray())
+            $path = [IO.Path]::Combine($this.root, "PARAM.PFD")
+            [IO.File]::WriteAllBytes($path, $ms.ToArray())
         }
         finally {
             $bw.Dispose()

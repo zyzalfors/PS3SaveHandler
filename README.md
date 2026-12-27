@@ -1,8 +1,14 @@
-# PSV Resigner
-This GUI tool, written in PowerShell and leveraging the older WinForms framework, allows users to resign non-console-specific PlayStation 3 PSV files for PlayStation and PlayStation 2 saves.
+# PS3 Save Handler
+This CLI tool allows users to resign PS3 PSV saves and decrypt/encrypt PS3 PFD-protected saves, provided game's secure file ID. After downloading, the program can be launched by clicking PS3SaveHandler.bat; no installation or additional dependencies are required.
 
-After downloading, the program can be launched by clicking PSVResigner.bat. No installation or additional dependencies are required, providing a quick (but Windows-only) way to resign PSV files.
+Documentation about PFD files and how to decrypt and encrypt their protected files can be found here:
+- https://www.psdevwiki.com/ps3/PARAM.PFD
+- https://github.com/BuXXe/PARAM.PFD-PS3-Demons-Souls-Savegame-Tool/tree/master/documentation
+
+A list of secure file IDs for various games is available here:
+- https://github.com/Nicba1010/PS-Tools/blob/master/format/pfd/games.conf
 
 Other similar repositories are:
 * https://github.com/dots-tb/ps3-psvresigner
-* https://github.com/bucanero/psv-save-converter/tree/master/src
+* https://github.com/bucanero/psv-save-converter
+* https://github.com/bucanero/pfd_sfo_tools
